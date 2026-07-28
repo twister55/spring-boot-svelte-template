@@ -43,7 +43,7 @@ dependencies {
     implementation 'io.swagger.core.v3:swagger-annotations:2.2.52'
     implementation 'org.openapitools:jackson-databind-nullable:0.2.10'
 
-    // model -> OpenAPI-DTO mapping (mappers in rest/mapping, see CentralMapperConfig)
+    // model -> OpenAPI-DTO mapping (mappers in rest/mapper, see rest/mapper/config/MapperConfig)
     implementation 'org.mapstruct:mapstruct:1.6.3'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 
@@ -128,6 +128,11 @@ sourceSets {
 
 node {
     version = '24.18.0'
+    // pin pnpm too: without this the plugin installs whatever `pnpm@latest` is on the day
+    // of the build (it installed 11.12.0 here while local shells still ran 10.x). Keep in
+    // sync with "packageManager" in web/package.json, which pins the same version for
+    // hand-run pnpm / corepack.
+    pnpmVersion = '11.17.0'
     download = true
     nodeProjectDir = file("${project.projectDir}/web")
 }

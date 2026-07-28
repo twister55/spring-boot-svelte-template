@@ -1,0 +1,18 @@
+# Line endings are normalized repo-wide, not just under web/: a Windows checkout with
+# core.autocrlf=true would otherwise hand CRLF files to Prettier (endOfLine: 'lf' in
+# web/prettier.config.js) and to the Java/Gradle/SQL sources, so `pnpm run lint` and
+# diffs would break on the very first clone.
+* text=auto eol=lf
+
+# gradlew.bat is stored with CRLF and must stay CRLF for cmd.exe. `-text` disables
+# conversion entirely, so the blob is checked out byte-for-byte on every platform
+# (`text eol=crlf` would work too, but only after `git add --renormalize`).
+*.bat -text
+
+# Binary payloads: never run through text conversion or diffed as text
+*.jar binary
+*.png binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

@@ -24,9 +24,11 @@ the project identity by hand (an `init.sh` automating this is planned):
 - JDK 25 — must be installed locally (e.g. `brew install openjdk@25` or [Temurin 25](https://adoptium.net/temurin/releases/?version=25)).
 - Docker (or a compatible daemon like OrbStack) — runs the local PostgreSQL via docker-compose
   and the Testcontainers-backed backend tests.
-- Node 24 for the Gradle build is downloaded automatically (node-gradle plugin).
-- For frontend development only: your own Node 24+ and pnpm 10+
-  (pnpm settings live in `web/pnpm-workspace.yaml`).
+- Node 24 and pnpm for the Gradle build are downloaded automatically (node-gradle plugin);
+  both versions are pinned in `build.gradle`.
+- For frontend development only: your own Node 24+. pnpm is pinned by the `packageManager`
+  field in `web/package.json` — pnpm 10+ installs that exact version itself, or run
+  `corepack enable` once to have Node do it (pnpm settings live in `web/pnpm-workspace.yaml`).
 
 ## Quick start
 
@@ -41,14 +43,16 @@ Frontend development with HMR (backend must be running):
 
 ```bash
 cd web
+cp .env.example .env          # optional: only needed if the backend isn't on :8080
 pnpm install
 pnpm run dev                  # dev server on :5173, /api proxied to :8080
 ```
 
-Environment variables:
+Environment variables (`web/.env.example` is a copy-ready template of this list):
 
 - `SERVER_PORT` — backend port for `./gradlew bootRun` (default 8080)
-- `APP_API_SERVER` — Vite proxy target for `/api` (default `http://localhost:8080`)
+- `APP_API_SERVER` — Vite proxy target for `/api` (default `http://localhost:8080`); the only
+  one read from `web/.env`, the rest are plain shell variables
 - `DB_URL`, `DB_USER`, `DB_PASSWORD` — datasource; defaults point at the docker-compose
   Postgres (`jdbc:postgresql://localhost:5432/app`, `app`/`app`)
 
@@ -227,7 +231,9 @@ tests, and `web/src/lib/components/todo-list.svelte` + `web/src/routes/todos/`.
 - Component tests are named `*.svelte.test.ts` (run in a real browser via the vitest browser
   project); everything else `*.test.ts` runs in Node.
 - Formatting is Prettier: tabs, single quotes, trailing commas, `printWidth` 120, LF line
-  endings (`web/prettier.config.js`).
+  endings (`web/prettier.config.js`). `.editorconfig` mirrors that for editors (tabs in `web/`,
+  4 spaces for Java/Gradle/SQL) and the root `.gitattributes` normalizes line endings to LF on
+  every platform, so a Windows checkout doesn't fail `pnpm run lint` on CRLF.
 - ESLint (`web/eslint.config.js`, flat config) enforces the code style beyond formatting, e.g.:
   - imports are grouped and alphabetized (`import-x/order`), with `$lib/*` treated as internal
     and `$app/*` after external packages; unused imports/vars are auto-removed on `--fix`

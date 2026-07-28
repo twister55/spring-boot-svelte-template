@@ -1,0 +1,33 @@
+# Editor defaults for the whole project. The formatters stay authoritative
+# (Prettier for web/, see web/prettier.config.js) — this file only makes editors
+# agree with them before a formatter ever runs.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Frontend: Prettier formats web/ with tabs (useTabs: true). indent_size must stay 2 —
+# Prettier's CLI reads this file and maps indent_size to tabWidth, i.e. to the column
+# width it charges a tab against printWidth: 120. A 4 here silently reformats web/.
+[web/**.{js,ts,svelte,css,html,json}]
+indent_style = tab
+indent_size = 2
+
+# YAML must not be indented with tabs
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# Trailing spaces are a hard line break in Markdown
+[*.md]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# Windows batch files keep CRLF (see .gitattributes)
+[*.bat]
+end_of_line = crlf
