@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { ApiError, createTodo, deleteTodo, getTodos, updateTodo, type TodoDto } from '$lib/api';
+	import { ApiError, createTodo, deleteTodo, getTodos, updateTodo, type Todo } from '$lib/api';
 
-	let todos = $state<TodoDto[]>([]);
+	let todos = $state<Todo[]>([]);
 	let newTitle = $state('');
 	let loading = $state(true);
 	let error = $state('');
@@ -40,11 +40,18 @@
 		}
 	}
 
-	async function handleToggle(todo: TodoDto) {
+	async function handleToggle(todo: Todo) {
 		error = '';
 		try {
+			// PUT is a full replace: resend every field, or the omitted ones reset to their defaults
 			const updated = await updateTodo({
-				body: { title: todo.title, completed: !todo.completed },
+				body: {
+					title: todo.title,
+					completed: !todo.completed,
+					priority: todo.priority,
+					dueDate: todo.dueDate,
+					tags: todo.tags,
+				},
 				path: { id: todo.id },
 			});
 			todos = todos.map((existing) => (existing.id === updated.id ? updated : existing));
@@ -53,7 +60,7 @@
 		}
 	}
 
-	async function handleDelete(todo: TodoDto) {
+	async function handleDelete(todo: Todo) {
 		error = '';
 		try {
 			await deleteTodo({ path: { id: todo.id } });

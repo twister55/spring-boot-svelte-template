@@ -97,8 +97,9 @@ openApiGenerate {
     outputDir = layout.buildDirectory.dir('generated/openapi').get().asFile.path
     apiPackage = 'dev.template.app.rest'
     modelPackage = 'dev.template.app.rest.payload'
+    modelNameSuffix = 'Dto'
+    apiNameSuffix = 'Controller'
     additionalProperties = [
-            'apiNameSuffix'          : 'Controller',
             'interfaceOnly'          : 'true',
             'skipDefaultInterface'   : 'true',
             'useResponseEntity'      : 'false',

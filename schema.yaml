@@ -18,7 +18,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/TodoDto'
+                  $ref: '#/components/schemas/Todo'
         default:
           $ref: '#/components/responses/Error'
     post:
@@ -30,14 +30,14 @@ paths:
         content:
           'application/json':
             schema:
-              $ref: '#/components/schemas/TodoWriteDto'
+              $ref: '#/components/schemas/TodoBody'
       responses:
         '201':
           description: Created
           content:
             'application/json':
               schema:
-                $ref: '#/components/schemas/TodoDto'
+                $ref: '#/components/schemas/Todo'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/todos/{id}:
@@ -52,13 +52,14 @@ paths:
           schema:
             type: integer
             format: int64
+            minimum: 1
       responses:
         '200':
           description: OK
           content:
             'application/json':
               schema:
-                $ref: '#/components/schemas/TodoDto'
+                $ref: '#/components/schemas/Todo'
         '404':
           $ref: '#/components/responses/Error'
         default:
@@ -74,19 +75,20 @@ paths:
           schema:
             type: integer
             format: int64
+            minimum: 1
       requestBody:
         required: true
         content:
           'application/json':
             schema:
-              $ref: '#/components/schemas/TodoWriteDto'
+              $ref: '#/components/schemas/TodoBody'
       responses:
         '200':
           description: OK
           content:
             'application/json':
               schema:
-                $ref: '#/components/schemas/TodoDto'
+                $ref: '#/components/schemas/Todo'
         '404':
           $ref: '#/components/responses/Error'
         default:
@@ -102,6 +104,7 @@ paths:
           schema:
             type: integer
             format: int64
+            minimum: 1
       responses:
         '204':
           description: No Content
@@ -112,13 +115,20 @@ paths:
 
 components:
   schemas:
-    TodoDto:
+    Todo:
       allOf:
-        - $ref: '#/components/schemas/TodoWriteDto'
+        - $ref: '#/components/schemas/TodoBody'
         - type: object
+          # priority and tags are optional on the way in (both have a server-side default) but
+          # always present on the way out, so a client never has to handle them being absent.
+          # They must be redeclared here, not merely listed in `required`: both generators build
+          # each allOf branch from that branch's own `properties`, and silently drop a `required`
+          # entry naming an inherited property.
           required:
             - id
             - createdAt
+            - priority
+            - tags
           properties:
             id:
               type: integer
@@ -126,8 +136,12 @@ components:
             createdAt:
               type: string
               format: date-time
+            priority:
+              $ref: '#/components/schemas/Priority'
+            tags:
+              $ref: '#/components/schemas/Tags'
 
-    TodoWriteDto:
+    TodoBody:
       type: object
       required:
         - title
@@ -136,8 +150,34 @@ components:
         title:
           type: string
           minLength: 1
+          maxLength: 255
         completed:
           type: boolean
+        priority:
+          $ref: '#/components/schemas/Priority'
+        dueDate:
+          # OpenAPI 3.1 nullability: a type union, not the 3.0-only `nullable: true` keyword
+          type: [string, 'null']
+          format: date
+        tags:
+          $ref: '#/components/schemas/Tags'
+
+    # Shared by the request and response shapes above so the two can never drift apart.
+    Priority:
+      type: string
+      enum:
+        - LOW
+        - MEDIUM
+        - HIGH
+      default: MEDIUM
+
+    Tags:
+      type: array
+      items:
+        type: string
+        minLength: 1
+        maxLength: 50
+      maxItems: 10
 
     ErrorResponse:
       type: object

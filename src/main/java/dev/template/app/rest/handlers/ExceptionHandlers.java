@@ -1,7 +1,7 @@
 package dev.template.app.rest.handlers;
 
 import dev.template.app.exception.ApplicationException;
-import dev.template.app.rest.payload.ErrorResponse;
+import dev.template.app.rest.payload.ErrorResponseDto;
 import jakarta.validation.ConstraintViolationException;
 
 import java.time.OffsetDateTime;
@@ -78,7 +78,7 @@ public class ExceptionHandlers extends ResponseEntityExceptionHandler {
     }
 
     private static ResponseEntity<Object> errorResponse(HttpStatusCode status, String message, HttpHeaders headers) {
-        ErrorResponse body = new ErrorResponse(status.value(), message, OffsetDateTime.now());
+        ErrorResponseDto body = new ErrorResponseDto(status.value(), message, OffsetDateTime.now());
         return ResponseEntity.status(status).headers(headers).body(body);
     }
 

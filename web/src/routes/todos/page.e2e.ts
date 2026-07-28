@@ -3,7 +3,15 @@ import { expect, test } from '@playwright/test';
 // The Playwright preview server has no backend behind it, so this test mocks the API
 // instead of hitting a real one (see playwright.config.ts).
 test('todos page lists and adds a todo', async ({ page }) => {
-	const todos: Array<{ completed: boolean; createdAt: string; id: number; title: string }> = [];
+	const todos: Array<{
+		completed: boolean;
+		createdAt: string;
+		dueDate: null | string;
+		id: number;
+		priority: string;
+		tags: string[];
+		title: string;
+	}> = [];
 	let nextId = 1;
 
 	await page.route('**/api/v1/todos', async (route) => {
@@ -13,7 +21,15 @@ test('todos page lists and adds a todo', async ({ page }) => {
 		}
 		if (route.request().method() === 'POST') {
 			const body = route.request().postDataJSON();
-			const todo = { id: nextId, createdAt: new Date().toISOString(), ...body };
+			// mirror the real API: server-side defaults for fields the POST body omits
+			const todo = {
+				id: nextId,
+				createdAt: new Date().toISOString(),
+				dueDate: null,
+				priority: 'MEDIUM',
+				tags: [],
+				...body,
+			};
 			nextId += 1;
 			todos.push(todo);
 			await route.fulfill({ json: todo, status: 201 });

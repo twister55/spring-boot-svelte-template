@@ -217,6 +217,10 @@ tests, and `web/src/lib/components/todo-list.svelte` + `web/src/routes/todos/`.
   convert domain types to DTOs with a MapStruct mapper (`@Mapper(config = MapperConfig.class)`).
 - Backend errors: throw an `ApplicationException` subclass (or add one bound to the right
   status) — `ExceptionHandlers` turns it into an `ErrorResponse` body.
+- Bean validation runs against the raw JSON payload: `minLength`/`maxLength` in `schema.yaml`
+  constrain the string as sent, before any normalization. Trimming happens afterwards in the
+  service layer (`TodoService`), so a padded value can be rejected by the contract even though
+  its trimmed form would fit — keep the schema limits in sync with what the storage layer allows.
 - Schema changes are new Flyway migrations (`V<next>__description.sql`); never edit an already
   applied migration (an exception: `V1__init.sql` may still change during this template's own
   pre-release development, since no real deployment has applied it yet).
